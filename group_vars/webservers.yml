@@ -1,0 +1,28 @@
+# Переменные для веб-серверов
+web_packages:
+  - "nginx"
+  - "certbot"
+  - "python3-certbot-nginx"
+
+nginx_config:
+  server_name: "example.com"
+  root: "/var/www/html"
+  index: "index.html index.nginx-debian.html"
+
+# Настройки SSL
+ssl_email: "admin@example.com"
+ssl_domains:
+  - "example.com"
+  - "www.example.com"
+
+# Настройки брандмауэра для веб-серверов
+firewall_rules:
+  - port: "22"
+    proto: "tcp"
+    comment: "SSH"
+  - port: "80"
+    proto: "tcp"
+    comment: "HTTP"
+  - port: "443"
+    proto: "tcp"
+    comment: "HTTPS"

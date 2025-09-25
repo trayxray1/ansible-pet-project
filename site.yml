@@ -1,0 +1,15 @@
+---
+- name: Configure all servers
+  hosts: all
+  roles:
+    - common
+
+- name: Configure web servers
+  hosts: webservers
+  roles:
+    - webserver
+
+- name: Configure database servers
+  hosts: databases
+  roles:
+    - database

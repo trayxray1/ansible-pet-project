@@ -1,0 +1,65 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Install essential packages
+  apt:
+    name:
+      - "{{ item }}"
+    state: present
+  loop:
+    - "curl"
+    - "wget"
+    - "git"
+    - "vim"
+    - "htop"
+    - "tree"
+    - "unzip"
+
+- name: Set timezone
+  timezone:
+    name: "{{ timezone }}"
+
+- name: Configure NTP
+  lineinfile:
+    path: /etc/systemd/timesyncd.conf
+    line: "NTP={{ item }}"
+    create: yes
+  loop: "{{ ntp_servers }}"
+
+- name: Create ansible user
+  user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups }}"
+    shell: "{{ item.shell }}"
+    state: present
+  loop: "{{ users }}"
+
+- name: Configure UFW
+  ufw:
+    state: enabled
+    policy: deny
+    direction: incoming
+
+- name: Allow SSH through UFW
+  ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+
+- name: Install security packages
+  apt:
+    name: "{{ security_packages }}"
+    state: present
+
+- name: Configure fail2ban
+  copy:
+    content: |
+      [DEFAULT]
+      bantime = 3600
+      findtime = 600
+      maxretry = 3
+    dest: /etc/fail2ban/jail.local
+  notify: restart fail2ban

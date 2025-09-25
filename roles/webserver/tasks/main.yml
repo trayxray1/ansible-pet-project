@@ -1,0 +1,46 @@
+---
+- name: Install Nginx
+  apt:
+    name: "{{ web_packages }}"
+    state: present
+
+- name: Start and enable Nginx
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Configure Nginx
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/default
+  notify: restart nginx
+
+- name: Create web directory
+  file:
+    path: "{{ nginx_config.root }}"
+    state: directory
+    mode: '0755'
+
+- name: Create index.html
+  copy:
+    content: |
+      <!DOCTYPE html>
+      <html>
+      <head>
+          <title>Welcome to {{ nginx_config.server_name }}</title>
+      </head>
+      <body>
+          <h1>Hello from Ansible!</h1>
+          <p>Server: {{ inventory_hostname }}</p>
+          <p>Time: {{ ansible_date_time.iso8601 }}</p>
+      </body>
+      </html>
+    dest: "{{ nginx_config.root }}/index.html"
+
+- name: Configure UFW for web traffic
+  ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+  loop: "{{ firewall_rules }}"

@@ -1,0 +1,17 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root {{ nginx_config.root }};
+    index {{ nginx_config.index }};
+
+    server_name {{ nginx_config.server_name }};
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}

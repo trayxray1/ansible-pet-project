@@ -1,0 +1,30 @@
+---
+- name: Install monitoring tools
+  hosts: all
+  tasks:
+    - name: Install monitoring packages
+      apt:
+        name: "{{ monitoring_packages }}"
+        state: present
+
+    - name: Create monitoring script
+      copy:
+        content: |
+          #!/bin/bash
+          echo "=== System Information ==="
+          echo "Hostname: $(hostname)"
+          echo "Uptime: $(uptime)"
+          echo "Memory Usage:"
+          free -h
+          echo "Disk Usage:"
+          df -h
+          echo "Network Connections:"
+          ss -tuln
+        dest: /usr/local/bin/system-info.sh
+        mode: '0755'
+
+    - name: Create cron job for monitoring
+      cron:
+        name: "System monitoring"
+        job: "/usr/local/bin/system-info.sh > /var/log/system-info.log 2>&1"
+        minute: "*/5"

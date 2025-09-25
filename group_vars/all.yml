@@ -1,0 +1,29 @@
+# Общие переменные для всех хостов
+ansible_python_interpreter: /usr/bin/python3
+
+# Настройки системы
+timezone: "Europe/Moscow"
+ntp_servers:
+  - "pool.ntp.org"
+  - "time.google.com"
+
+# Пользователи для создания
+users:
+  - name: "ansible"
+    groups: ["sudo", "docker"]
+    shell: "/bin/bash"
+
+# Настройки безопасности
+security_packages:
+  - "ufw"
+  - "fail2ban"
+  - "unattended-upgrades"
+
+# Настройки мониторинга
+monitoring_packages:
+  - "htop"
+  - "iotop"
+  - "nethogs"
+  - "tree"
+  - "curl"
+  - "wget"
